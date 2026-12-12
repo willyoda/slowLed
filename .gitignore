@@ -18,3 +18,7 @@ GD ARM MCU Debug/
 # 调试/日志文件
 debug_log.txt
 *.log
+
+# 本机绝对路径，由本地生成供 clangd 使用
+compile_commands.json
+

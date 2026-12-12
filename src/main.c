@@ -35,6 +35,7 @@ OF SUCH DAMAGE.
 #include "gd32h73x_75x.h"
 #include "systick.h"
 #include "app_confirm.h"
+#include "app_status.h"
 
 /*!
     \brief      enable the CPU Chache
@@ -78,6 +79,10 @@ int main(void)
      * Do this after critical init, not on the first line of main.
      */
     (void)app_confirm_boot();
+
+    /* Step1: tell operator which bank is official (do not rely on memory) */
+    app_status_uart_init();
+    app_status_print_banks();
 
     while(1){
         /* turn on LED1, turn off LED4 */

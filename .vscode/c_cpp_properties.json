@@ -3,19 +3,22 @@
         {
             "name": "GD32H7",
             "includePath": [
-                "${workspaceFolder}/**",
                 "${workspaceFolder}/inc",
                 "${workspaceFolder}/src",
                 "${workspaceFolder}/Firmware/CMSIS",
                 "${workspaceFolder}/Firmware/CMSIS/GD/GD32H73x_75x/Include",
-                "${workspaceFolder}/Firmware/GD32H73x_75x_standard_peripheral/Include"
+                "${workspaceFolder}/Firmware/GD32H73x_75x_standard_peripheral/Include",
+                "D:/gd_src/GD32EB_v1.5.12_Rel/GD32EB/workspace/myled_slow_64K/inc",
+                "D:/gd_src/GD32EB_v1.5.12_Rel/GD32EB/workspace/myled_slow_64K/src",
+                "D:/gd_src/GD32EB_v1.5.12_Rel/GD32EB/workspace/myled_slow_64K/Firmware/CMSIS",
+                "D:/gd_src/GD32EB_v1.5.12_Rel/GD32EB/workspace/myled_slow_64K/Firmware/CMSIS/GD/GD32H73x_75x/Include",
+                "D:/gd_src/GD32EB_v1.5.12_Rel/GD32EB/workspace/myled_slow_64K/Firmware/GD32H73x_75x_standard_peripheral/Include"
             ],
             "defines": [
                 "GD32H73X_75X",
                 "GD_ECLIPSE_GCC",
                 "USE_STDPERIPH_DRIVER"
             ],
-            "compilerPath": "",
             "cStandard": "gnu11",
             "intelliSenseMode": "gcc-arm"
         }
