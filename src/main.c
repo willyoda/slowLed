@@ -34,6 +34,7 @@ OF SUCH DAMAGE.
 
 #include "gd32h73x_75x.h"
 #include "systick.h"
+#include "app_confirm.h"
 
 /*!
     \brief      enable the CPU Chache
@@ -71,6 +72,12 @@ int main(void)
 
     /* reset LED GPIO pin */
     gpio_bit_reset(GPIOC, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
+
+    /*
+     * P4 / ⑲: trial boot succeeded far enough to drive GPIO — promote B.
+     * Do this after critical init, not on the first line of main.
+     */
+    (void)app_confirm_boot();
 
     while(1){
         /* turn on LED1, turn off LED4 */

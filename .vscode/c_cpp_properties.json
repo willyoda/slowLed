@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "name": "GD32H7",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/inc",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/Firmware/CMSIS",
+                "${workspaceFolder}/Firmware/CMSIS/GD/GD32H73x_75x/Include",
+                "${workspaceFolder}/Firmware/GD32H73x_75x_standard_peripheral/Include"
+            ],
+            "defines": [
+                "GD32H73X_75X",
+                "GD_ECLIPSE_GCC",
+                "USE_STDPERIPH_DRIVER"
+            ],
+            "compilerPath": "",
+            "cStandard": "gnu11",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}
