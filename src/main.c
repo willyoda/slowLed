@@ -60,98 +60,29 @@ static void cache_enable(void)
 */
 int main(void)
 {
-    /* Earliest alive markers (before cache / confirm) */
-    rcu_periph_clock_enable(RCU_GPIOC);
-    gpio_mode_set(GPIOC, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
-    gpio_output_options_set(GPIOC, GPIO_OTYPE_PP, GPIO_OSPEED_60MHZ, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
-    gpio_bit_reset(GPIOC, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
-    gpio_bit_set(GPIOC, GPIO_PIN_9); /* LED4 on = reached App main */
-
-    app_status_uart_init();
-    /* raw marker even if param_load later fails */
-    {
-        const char *m = "APP_MAIN\r\n";
-        while (*m != '\0') {
-            while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-            }
-            usart_data_transmit(USART0, (uint16_t)*m++);
-        }
-    }
-    app_status_print_banks();
-
-    /* raw markers around cache enable — poll-driven, cache independent */
-    {
-        const char *m = "BEFORE_CACHE\r\n";
-        while (*m != '\0') {
-            while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-            }
-            usart_data_transmit(USART0, (uint16_t)*m++);
-        }
-    }
-    /* EXP-C: drop any BL-residual I-Cache lines before App enables cache */
-    SCB_InvalidateICache();
-    /* enable the CPU Cache */
+    /* enable the CPU Cache — BL invalidates I-Cache before handoff (方案甲) */
     cache_enable();
-    {
-        const char *m = "AFTER_CACHE\r\n";
-        while (*m != '\0') {
-            while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-            }
-            usart_data_transmit(USART0, (uint16_t)*m++);
-        }
-    }
     /* configure systick */
     systick_config();
-    {
-        const char *m = "AFTER_SYSTICK\r\n";
-        while (*m != '\0') {
-            while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-            }
-            usart_data_transmit(USART0, (uint16_t)*m++);
-        }
-    }
 
-    /*
-     * P4 / ⑲: trial boot reached App — promote pending to active.
-     */
-    if (app_confirm_boot() != 0) {
-        /* keep running; status line above already showed PENDING */
-    } else {
-        app_status_print_banks();
-    }
-    {
-        const char *m = "AFTER_CONFIRM\r\n";
-        while (*m != '\0') {
-            while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-            }
-            usart_data_transmit(USART0, (uint16_t)*m++);
-        }
+    /* enable the LED GPIO clock */
+    rcu_periph_clock_enable(RCU_GPIOC);
+    /* configure LED GPIO pin */
+    gpio_mode_set(GPIOC, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
+    gpio_output_options_set(GPIOC, GPIO_OTYPE_PP, GPIO_OSPEED_60MHZ, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
+
+    /* reset LED GPIO pin */
+    gpio_bit_reset(GPIOC, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9);
+
+    /* UART first — if confirm's param_save hangs, jump success is still visible */
+    app_status_uart_init();
+    app_status_print_banks(1U);   /* [1] before confirm */
+
+    if (app_confirm_boot() == 0) {
+        app_status_print_banks(2U);   /* [2] after confirm OK */
     }
 
     while(1){
-        {
-            const char *m = "IN_LOOP\r\n";
-            while (*m != '\0') {
-                while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-                }
-                usart_data_transmit(USART0, (uint16_t)*m++);
-            }
-        }
-        /* turn on LED1, turn off LED4 */
-        // gpio_bit_set(GPIOC, GPIO_PIN_6);
-        // gpio_bit_reset(GPIOC, GPIO_PIN_9);
-        // delay_1ms(500);
-
-        // /* turn on LED2, turn off LED1 */
-        // gpio_bit_set(GPIOC, GPIO_PIN_7);
-        // gpio_bit_reset(GPIOC, GPIO_PIN_6);
-        // delay_1ms(500);
-
-        // /* turn on LED3, turn off LED2 */
-        // gpio_bit_set(GPIOC, GPIO_PIN_8);
-        // gpio_bit_reset(GPIOC, GPIO_PIN_7);
-        // delay_1ms(500);
-
         /* LED4 on/off 500ms — App B marker */
         gpio_bit_set(GPIOC, GPIO_PIN_9);
         delay_1ms(500);

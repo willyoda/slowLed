@@ -85,10 +85,18 @@ void app_status_uart_init(void)
     usart_enable(USART0);
 }
 
-void app_status_print_banks(void)
+static void uart_put_u8(uint8_t v)
+{
+    uart_putc((char)('0' + (v % 10U)));
+}
+
+void app_status_print_banks(uint8_t tag)
 {
     param_record_t rec;
 
+    uart_puts("[");
+    uart_put_u8(tag);
+    uart_puts("] ");
     uart_puts("APP=B ");
 
     if (param_load(&rec) != PARAM_OK) {

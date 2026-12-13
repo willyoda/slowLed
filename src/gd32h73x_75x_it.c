@@ -160,19 +160,6 @@ void FPU_IRQHandler(void)
 */
 void SysTick_Handler(void)
 {
-    /* EXP-B: one-shot bare mark that the first tick actually fired */
-    {
-        static volatile uint8_t tick_marked;
-        if (tick_marked == 0U) {
-            const char *m = "TICK\r\n";
-            tick_marked = 1U;
-            while (*m != '\0') {
-                while (usart_flag_get(USART0, USART_FLAG_TBE) == RESET) {
-                }
-                usart_data_transmit(USART0, (uint16_t)*m++);
-            }
-        }
-    }
     delay_decrement();
     tick_increment();
 }
