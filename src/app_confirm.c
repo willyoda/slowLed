@@ -3,6 +3,7 @@
     \brief   P4: promote pending trial image to official active bank
 */
 
+#include "gd32h73x_75x.h"
 #include "../inc/app_confirm.h"
 #include "../inc/param.h"
 
@@ -33,9 +34,14 @@ int32_t app_confirm_boot(void)
     rec.boot_try_count = 0U;
     rec.rollback_flag  = 0U;
 
+    /* D-cache off around FMC — same sticky hang seen in BL param_save */
+    SCB_CleanDCache();
+    SCB_DisableDCache();
     if (param_save(&rec) != PARAM_OK) {
+        SCB_EnableDCache();
         return -1;
     }
+    SCB_EnableDCache();
 
     return 0;
 }

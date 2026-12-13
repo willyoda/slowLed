@@ -114,6 +114,8 @@ void flash_read(uint32_t addr, uint8_t *buf, uint32_t len)
         return;
     }
 
-    flash_invalidate_dcache(addr, len);
+    if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U) {
+        flash_invalidate_dcache(addr, len);
+    }
     memcpy(buf, (const void *)addr, len);
 }

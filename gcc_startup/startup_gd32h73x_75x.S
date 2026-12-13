@@ -44,6 +44,12 @@
 
 /* reset Handler */
 Reset_Handler:
+  /* EXP-D: invalidate BL-residual I-Cache before any App instruction fetch path */
+  LDR     r0, =0xE000EF38        /* SCB->ICIALLU */
+  MOVS    r1, #0
+  STR     r1, [r0]
+  DSB
+  ISB
   LDR     r1, =0x24000000
   LDR     r2, =0x80000  /* 512K AXI SRAM and can be modify by actual memory allocation*/
   MOV     r0, #0x00
